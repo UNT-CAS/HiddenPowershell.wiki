@@ -115,3 +115,5 @@ Yah!!
 Only 489 characters to put in GPO's *Script Parameter* field; as shown:
 
 ![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
+
+Since we have room for it, I threw `Stop-Transcript` on the end so I can get a nice log footer with an *end time*; thus I can calculate total run time if I so desire.
