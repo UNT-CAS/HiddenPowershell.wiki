@@ -98,6 +98,15 @@ iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
 Stop-Transcript
 ```
 
+Turns out I didn't need to make any aliases.
+If I needed to, I would have done so something like this: `nal w write`.
+Explained:
+
+- `nal` is an alias for `New-Alias`
+- `w` is my alias name
+- `write` is an alias for `Write-Output`
+  - Yes, it passes through.
+
 *Note: Consider shortening the URL with your favorite URL shortening service; such as [Google URL Shortener](https://goo.gl).*
 *If you make the URL within an account, you can usually see click/download counts.*
 
