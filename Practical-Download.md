@@ -6,7 +6,7 @@ Here's the download command that we use, including a legit `$path`:
 ```powershell
 Start-Transcript -LiteralPath ('{0}\Logs\Download-HiddenPowershell.ps1.log' -f $env:SystemRoot) -IncludeInvocationHeader -Force
 
-$path = ('{0}\UNT' -f $env:SystemRoot); Write-Host ('# Path: {0}' -f $path)
+$path = ('{0}\UNT' -f $env:SystemRoot)
 $uri = 'https://raw.githubusercontent.com/UNT-CAS/HiddenPowershell/v1.0/HiddenPowershell.vbs'
 
 Write-Host ('# Path: {0}' -f $path)
