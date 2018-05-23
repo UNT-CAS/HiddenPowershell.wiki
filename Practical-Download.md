@@ -1,0 +1,117 @@
+I like logs of things I'm doing, so a simple log for something like this is to use PowerShell's `Start-Transcript` function.
+It should be the first command that you run (before sending the `$path` variable.
+We'll also need to send stuff to the log; `Write-Host` does the job well.
+Here's the download command that we use, including a legit `$path`:
+
+```powershell
+Start-Transcript -LiteralPath ('{0}\Logs\Download-HiddenPowershell.ps1.log' -f $env:SystemRoot) -IncludeInvocationHeader -Force
+
+$path = ('{0}\UNT' -f $env:SystemRoot); Write-Host ('# Path: {0}' -f $path)
+$uri = 'https://raw.githubusercontent.com/UNT-CAS/HiddenPowershell/v1.0/HiddenPowershell.vbs'
+
+Write-Host ('# Path: {0}' -f $path)
+Write-Host ('# URI: {0}' -f $uri)
+
+Write-Host '# Ensure Path Exists ...'
+New-Item -Type 'Directory' -Path $path -Force
+
+Write-Host ('# Net.ServicePointManager: {0}' -f [Net.ServicePointManager]::SecurityProtocol)
+Write-Host '# Setting TLS 1.2 ...'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Write-Host ('# Net.ServicePointManager: {0}' -f [Net.ServicePointManager]::SecurityProtocol)
+
+Write-Host '# Downloading from URI ...'
+Invoke-WebRequest -Uri $uri -OutFile ('{0}\HiddenPowershell.vbs' -f $path) -UseBasicParsing -Verbose 4>&1
+```
+
+# Issue
+
+The problem with deploying this via a GPO Startup Script with [PowerShell's `-Command` parameter](https://docs.microsoft.com/en-us/powershell/scripting/core-powershell/console/powershell.exe-command-line-help) is that GPO's *Script Parameter* has a limit: 520 characters.
+This command/script is currently 920 characters and that's just the command; we still have to add the rest of the powershell parameters: `-ExecutionPolicy Bypass -NoProfile -NonInteractive -WindowStyle Hidden -Command "..."`
+That's 82 addition characters.
+
+# Resolution
+
+There are three ways, that I know of, to reduce the size of this command:
+
+1. Use/Create [PowerShell Aliases](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-alias).
+2. Use just enough of a function's parameter name to be unique.
+  - i.e.: [The `Invoke-WebRequest` function's](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-webrequest) `UseBasicParsing` parameter can be shortened to `-UseB` (case-insensitive of course); not `-U` because there's also a `UserAgent` parameter and the first three letters of both parameters are the same.
+
+Let's start trimming things down ...
+
+## PowerShell Command Line parameters
+
+PowerShell's command line parameters follow the ame rule shortening as as functions.
+So here's what we want to shorten; 82 characters not including the elipsis:
+
+```powershell
+-WindowStyle Hidden -ExecutionPolicy Bypass -NoProfile -NonInteractive -Command "..."
+```
+
+Here's the shortest we can make it; 30 characters:
+
+```powershell
+-W H -Ex B -NoP -NonI
+```
+
+*Note: The `-Command` parameter is assumed. Parameter values that have a set list of possible values are auto-completed, just like the parameter name.*
+
+## Adjust Code Using Aliases and Shortened Parameters
+
+If we're going to create an alias:
+- Be sure it's not already in use.
+- Be sure we're using the function enough times to make a difference.
+
+Take advantage of positional parameters when code shortening.
+
+Here's the adjusted code block from the top of this article:
+
+```powershell
+$a='HiddenPowershell'
+$b=$env:SystemRoot
+Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F
+
+$c="$b\UNT"
+$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs"
+
+"# Path: $c"
+"# URI: $d"
+
+$e='...'
+"# Ensure Path Exists $e"
+ni -I D $c -F
+
+$f=[Net.ServicePointManager]::SecurityProtocol
+$g='Net.ServicePointManager'
+"# ${g}: $f"
+"# Setting TLS 1.2 $e"
+$f=[Net.SecurityProtocolType]::Tls12
+"# ${g}: $f"
+
+"# Downloading from URI $e"
+iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+```
+
+*Note: Consider shortening the URL with your favorite URL shortening service; such as [Google URL Shortener](https://goo.gl).*
+
+*Note: I kept the empty lines in there for keeping a readabile comparison, but I will remove them before proceeding to the next section.*
+
+## Final Command
+
+So, let's use our command, from the previous section, but reduced down even more; 467 characters:
+
+```powershell
+$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+```
+
+So, to run as a powershell.exe commandline command:
+
+```powershell
+powershell.exe -W H -Ex B -NoP -NonI $a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+```
+
+Yah!!
+Only 489 characters to put in GPO's *Script Parameter* field; as shown:
+
+![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
