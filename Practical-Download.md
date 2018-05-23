@@ -1,6 +1,6 @@
 I like logs of things I'm doing, so a simple log for something like this is to use PowerShell's `Start-Transcript` function.
-It should be the first command that you run (before sending the `$path` variable.
-We'll also need to send stuff to the log; `Write-Host` does the job well.
+It should be the first command that you run.
+We'll also need to send stuff to the log; `Write-Host` or `Write-Output` will do the job well.
 Here's the download command that we use, including a legit `$path`:
 
 ```powershell
@@ -26,7 +26,7 @@ Invoke-WebRequest -Uri $uri -OutFile ('{0}\HiddenPowershell.vbs' -f $path) -UseB
 
 # Issue
 
-The problem with deploying this via a GPO Startup Script with [PowerShell's `-Command` parameter](https://docs.microsoft.com/en-us/powershell/scripting/core-powershell/console/powershell.exe-command-line-help) is that GPO's *Script Parameter* has a limit: 520 characters.
+The problem with deploying this via a GPO Startup Script with [PowerShell's `-Command` parameter](https://docs.microsoft.com/en-us/powershell/scripting/core-powershell/console/powershell.exe-command-line-help) is that **GPO's *Script Parameter* has a limit: 520 characters.**
 This command/script is currently 920 characters and that's just the command; we still have to add the rest of the powershell parameters: `-ExecutionPolicy Bypass -NoProfile -NonInteractive -WindowStyle Hidden -Command "..."`
 That's 82 addition characters.
 
@@ -42,20 +42,21 @@ Let's start trimming things down ...
 
 ## PowerShell Command Line parameters
 
-PowerShell's command line parameters follow the ame rule shortening as as functions.
+PowerShell's command line parameters follow the same rule shortening as as functions.
 So here's what we want to shorten; 82 characters not including the elipsis:
 
 ```powershell
 -WindowStyle Hidden -ExecutionPolicy Bypass -NoProfile -NonInteractive -Command "..."
 ```
 
-Here's the shortest we can make it; 30 characters:
+Here's the shortest we can make it; 21 characters:
 
 ```powershell
 -W H -Ex B -NoP -NonI
 ```
 
-*Note: The `-Command` parameter is assumed. Parameter values that have a set list of possible values are auto-completed, just like the parameter name.*
+*Note: The `-Command` parameter is assumed.
+Parameter values that have a set list of possible values are auto-completed, just like the parameter name.*
 
 ## Adjust Code Using Aliases and Shortened Parameters
 
@@ -112,8 +113,8 @@ powershell.exe -W H -Ex B -NoP -NonI $a='HiddenPowershell';$b=$env:SystemRoot;St
 ```
 
 Yah!!
-Only 489 characters to put in GPO's *Script Parameter* field; as shown:
+Only **489** characters to put in GPO's *Script Parameter* field; as shown:
 
 ![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
 
-Since we have room for it, I threw `Stop-Transcript` on the end so I can get a nice log footer with an *end time*; thus I can calculate total run time if I so desire.
+Since we have room for it, I threw `Stop-Transcript` on the end so I can get a nice log footer with an *end time*; thus I can calculate total run time, if I so desire.
