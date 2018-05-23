@@ -34,7 +34,7 @@ That's 82 addition characters.
 
 # Resolution
 
-There are three ways, that I know of, to reduce the size of this command:
+There are two ways, that I know of, to reduce the size of this command:
 
 1. Use/Create [PowerShell Aliases](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-alias).
 2. Use just enough of a function's parameter name to be unique.
