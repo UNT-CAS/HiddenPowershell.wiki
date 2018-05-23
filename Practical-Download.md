@@ -131,7 +131,7 @@ Only **489** characters to put in GPO's *Script Parameter* field; as shown:
   - Drop the script in a repo.
     - Public: github.com or gist.github.com work great.
     - Private: gitlab.com works great. Just make a [Personal Access Token](https://gitlab.com/profile/personal_access_tokens) and [tack it on the end of the URL](https://gitlab.com/help/api/README.md#personal-access-tokens) for the *raw* download, like this:
-      - https://gitlab.com/VertigoRay/StartupScripts/blob/master/deploy.ps1?private_token=9koXpg98eAheJpvBs5tK
+      - https://gitlab.com/VertigoRay/StartupScripts/raw/master/deploy.ps1?private_token=9koXpg98eAheJpvBs5tK
   - Download the script with the first Startup Script.
     - Be sure to download the *raw* version of the script.
   - Execute it with a second Startup Script.
