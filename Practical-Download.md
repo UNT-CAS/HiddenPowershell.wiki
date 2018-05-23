@@ -22,6 +22,8 @@ Write-Host ('# Net.ServicePointManager: {0}' -f [Net.ServicePointManager]::Secur
 
 Write-Host '# Downloading from URI ...'
 Invoke-WebRequest -Uri $uri -OutFile ('{0}\HiddenPowershell.vbs' -f $path) -UseBasicParsing -Verbose 4>&1
+
+Stop-Transcript
 ```
 
 # Issue
@@ -55,8 +57,8 @@ Here's the shortest we can make it; 21 characters:
 -W H -Ex B -NoP -NonI
 ```
 
-*Note: The `-Command` parameter is assumed.
-Parameter values that have a set list of possible values are auto-completed, just like the parameter name.*
+*Note: The `-Command` parameter is assumed.*
+*Parameter values that have a set list of possible values are auto-completed, just like the parameter name.*
 
 ## Adjust Code Using Aliases and Shortened Parameters
 
@@ -92,9 +94,12 @@ $f=[Net.SecurityProtocolType]::Tls12
 
 "# Downloading from URI $e"
 iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+
+Stop-Transcript
 ```
 
 *Note: Consider shortening the URL with your favorite URL shortening service; such as [Google URL Shortener](https://goo.gl).*
+*If you make the URL within an account, you can usually see click/download counts.*
 
 *Note: I kept the empty lines in there for keeping a readabile comparison, but I will remove them before proceeding to the next section.*
 
@@ -103,13 +108,13 @@ iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
 So, let's use our command, from the previous section, but reduced down even more; 467 characters:
 
 ```powershell
-$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1;Stop-Transcript
 ```
 
 So, to run as a powershell.exe commandline command:
 
 ```powershell
-powershell.exe -W H -Ex B -NoP -NonI $a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+powershell.exe -W H -Ex B -NoP -NonI $a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1;Stop-Transcript
 ```
 
 Yah!!
@@ -117,4 +122,18 @@ Only **489** characters to put in GPO's *Script Parameter* field; as shown:
 
 ![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
 
-Since we have room for it, I threw `Stop-Transcript` on the end so I can get a nice log footer with an *end time*; thus I can calculate total run time, if I so desire.
+# Notes
+
+- If you don't have room for it, remove the `Stop-Transcript` from the end.
+  - It just gives a nice log footer with an *end time*; thus you can calculate total run time, if you so desire.
+  - Additionally, you don't *have* to do logging at all.
+- If you have a longer PowerShell script that you want run on mobile devices, consider:
+  - Drop the script in a repo.
+    - Public: github.com or gist.github.com work great.
+    - Private: gitlab.com works great. Just make a [Personal Access Token](https://gitlab.com/profile/personal_access_tokens) and [tack it on the end of the URL](https://gitlab.com/help/api/README.md#personal-access-tokens) for the *raw* download, like this:
+      - https://gitlab.com/VertigoRay/StartupScripts/blob/master/deploy.ps1?private_token=9koXpg98eAheJpvBs5tK
+  - Download the script with the first Startup Script.
+    - Be sure to download the *raw* version of the script.
+  - Execute it with a second Startup Script.
+    - GPO Startup Scripts are run in order; hence the ability to order them.
+
