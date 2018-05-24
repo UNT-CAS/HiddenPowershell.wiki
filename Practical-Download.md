@@ -144,14 +144,14 @@ If that runs as expected, we run `$command` via a powershell.exe command line pa
 powershell.exe -W H -Ex B -NoP -NonI "$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a;'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript"
 ```
 
-That's 531 characters, so put the URL in a shortener, as previously suggested and we'll have **488** characters:
+That's 531 characters, so put the URL in a shortener, as previously suggested and we'll have **494** characters:
 
 ```powershell
 powershell.exe -W H -Ex B -NoP -NonI "$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://goo.gl/PZcPxi';'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript"
 ```
 
 Yah!!
-Now, just put it in GPO's *Script Parameter* field; as shown:
+Now, just put it in GPO's *Script Parameters* field; as shown:
 
 ![GPO Startup Script Properties](https://i.imgur.com/iztADwi.png)
 
