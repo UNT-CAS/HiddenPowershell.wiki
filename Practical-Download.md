@@ -29,7 +29,7 @@ Stop-Transcript
 # Issue
 
 The problem with deploying this via a GPO Startup Script with [PowerShell's `-Command` parameter](https://docs.microsoft.com/en-us/powershell/scripting/core-powershell/console/powershell.exe-command-line-help) is that **GPO's *Script Parameter* has a limit: 520 characters.**
-This command/script is currently 920 characters and that's just the command; we still have to add the rest of the powershell parameters: `-ExecutionPolicy Bypass -NoProfile -NonInteractive -WindowStyle Hidden -Command "..."`
+This command/script is currently 902 characters and that's just the command; we still have to add the rest of the powershell parameters: `-ExecutionPolicy Bypass -NoProfile -NonInteractive -WindowStyle Hidden -Command "..."`
 That's 82 addition characters.
 
 # Resolution
