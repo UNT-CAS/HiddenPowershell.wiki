@@ -153,7 +153,7 @@ powershell.exe -W H -Ex B -NoP -NonI "$a='HiddenPowershell';$b=$env:SystemRoot;S
 Yah!!
 Now, just put it in GPO's *Script Parameter* field; as shown:
 
-![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
+![GPO Startup Script Properties](https://i.imgur.com/iztADwi.png)
 
 # Notes
 
