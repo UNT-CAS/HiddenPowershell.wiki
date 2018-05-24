@@ -73,27 +73,27 @@ Here's the adjusted code block from the top of this article:
 ```powershell
 $a='HiddenPowershell'
 $b=$env:SystemRoot
-Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F
+Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F
 
-$c="$b\UNT"
-$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs"
+$c=$b+'\UNT'
+$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a
 
-"# Path: $c"
-"# URI: $d"
+'# Path: '+$c
+'# URI: '+$d
 
 $e='...'
-"# Ensure Path Exists $e"
+'# Ensure Path Exists '+$e
 ni -I D $c -F
 
 $f=[Net.ServicePointManager]::SecurityProtocol
 $g='Net.ServicePointManager'
-"# ${g}: $f"
-"# Setting TLS 1.2 $e"
+'# '+$g+': '+$f
+'# Setting TLS 1.2 '+$e
 $f=[Net.SecurityProtocolType]::Tls12
-"# ${g}: $f"
+'# '+$g+': '+$f
 
-"# Downloading from URI $e"
-iwr $d -O "$c\$a.vbs" -UseB -V 4>&1
+'# Downloading from URI '+$e
+iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1
 
 Stop-Transcript
 ```
@@ -107,6 +107,14 @@ Explained:
 - `write` is an alias for `Write-Output`
   - Yes, it passes through.
 
+I could have shortened the strings even more, but I can only use single quotes inside of the command because the whole command needs to be passed inside of double quotes. There's a few options for a putting a variable in a string; the first option can't be done and the third is the shortest, int this case, so we used it:
+
+- `"$b\Logs\Download-$a.ps1.log"`
+- `('{0}\Logs\Download-{1}.ps1.log' -f $b,$a)`
+- `$b'\Logs\Download-'$a'.ps1.log'`
+  - Can only use this one when passing to a parameter.
+- `$b+'\Logs\Download-'+$a+'.ps1.log'`
+
 *Note: Consider shortening the URL with your favorite URL shortening service; such as [Google URL Shortener](https://goo.gl).*
 *If you make the URL within an account, you can usually see click/download counts.*
 
@@ -114,20 +122,35 @@ Explained:
 
 ## Final Command
 
-So, let's use our command, from the previous section, but reduced down even more; 467 characters:
+So, let's use our command, from the previous section, but reduced down even more; 507 characters:
 
 ```powershell
-$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1;Stop-Transcript
+$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a;'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript
 ```
 
-So, to run as a powershell.exe commandline command:
+Test it like this:
 
 ```powershell
-powershell.exe -W H -Ex B -NoP -NonI $a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript "$b\Logs\Download-$a.ps1.log" -I -F;$c="$b\UNT";$d="https://raw.githubusercontent.com/UNT-CAS/$a/v1.0/$a.vbs";"# Path: $c";"# URI: $d";$e='...';"# Ensure Path Exists $e";ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';"# ${g}: $f";"# Setting TLS 1.2 $e";$f=[Net.SecurityProtocolType]::Tls12;"# ${g}: $f";"# Downloading from URI $e";iwr $d -O "$c\$a.vbs" -UseB -V 4>&1;Stop-Transcript
+$command = @'
+$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a;'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript
+'@
+Invoke-Expression $command
+```
+
+If that runs as expected, we run `$command` via a powershell.exe command line parameter:
+
+```powershell
+powershell.exe -W H -Ex B -NoP -NonI "$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a;'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript"
+```
+
+That's 531 characters, so put the URL in a shortener, as previously suggested and we'll have **488** characters:
+
+```powershell
+powershell.exe -W H -Ex B -NoP -NonI "$a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://goo.gl/PZcPxi';'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript"
 ```
 
 Yah!!
-Only **489** characters to put in GPO's *Script Parameter* field; as shown:
+Now, just put it in GPO's *Script Parameter* field; as shown:
 
 ![GPO Startup Script Properties](https://i.imgur.com/1WnDqNq.png)
 
@@ -145,4 +168,3 @@ Only **489** characters to put in GPO's *Script Parameter* field; as shown:
     - Be sure to download the *raw* version of the script.
   - Execute it with a second Startup Script.
     - GPO Startup Scripts are run in order; hence the ability to order them.
-
