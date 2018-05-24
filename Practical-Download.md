@@ -107,7 +107,7 @@ Explained:
 - `write` is an alias for `Write-Output`
   - Yes, it passes through.
 
-I could have shortened the strings even more, but I can only use single quotes inside of the command because the whole command needs to be passed inside of double quotes. There's a few options for a putting a variable in a string; the first option can't be done and the third is the shortest, int this case, so we used it:
+I could have shortened the strings even more, but I can only use single quotes inside of the command because the whole command needs to be passed inside of double quotes. There's a few options for a putting a variable in a string; the first option can't be done and the third is the shortest, in this case, so we used it:
 
 - `"$b\Logs\Download-$a.ps1.log"`
 - `('{0}\Logs\Download-{1}.ps1.log' -f $b,$a)`
