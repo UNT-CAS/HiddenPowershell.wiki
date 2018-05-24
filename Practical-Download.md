@@ -128,7 +128,8 @@ So, let's use our command, from the previous section, but reduced down even more
 $a='HiddenPowershell';$b=$env:SystemRoot;Start-Transcript $b'\Logs\Download-'$a'.ps1.log' -I -F;$c=$b+'\UNT';$d='https://raw.githubusercontent.com/UNT-CAS/{0}/v1.0/{0}.vbs' -f $a;'# Path: '+$c;'# URI: '+$d;$e='...';'# Ensure Path Exists '+$e;ni -I D $c -F;$f=[Net.ServicePointManager]::SecurityProtocol;$g='Net.ServicePointManager';'# '+$g+': '+$f;'# Setting TLS 1.2 '+$e;$f=[Net.SecurityProtocolType]::Tls12;'# '+$g+': '+$f;'# Downloading from URI '+$e;iwr $d -O $c'\'$a'.vbs' -UseB -V 4>&1;Stop-Transcript
 ```
 
-Test it like this:
+You probably want to test it to make sure it's working.
+Here's how I do it:
 
 ```powershell
 $command = @'
